@@ -18,9 +18,8 @@ def create_rolling_features(df, target_col, windows=[5, 21, 60]):
         df[f'rolling_std_{window}'] = df[target_col].rolling(window=window).std()
     return df
 
-def create_bi_features(df, high='high', low='low', close='close'):
-     ## if we have OHLC data
-    if all(col in df.columns for col in [high, low, close]):
+def create_bi_features(df, close='close'):
+    if close in df.columns:
          df['rsi'] = calculate_rsi(df[close])
     return df
 
@@ -41,6 +40,8 @@ def preprocess_data(df):
     # Ensure sorted by date if 'date' column exists
     if 'date' in df.columns:
         df = df.sort_values('date')
+    elif 'date_id' in df.columns:
+        df = df.sort_values('date_id')
     
     # We might need to base features on a 'price' or 'return' column
     # For now, let's assume 'close' exists for feature generation
